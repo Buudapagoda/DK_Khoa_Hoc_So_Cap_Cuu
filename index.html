@@ -5,6 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Ký Khoá Học Sơ Cấp Cứu</title>
     <style>
+.info-card {
+            background-color: #eef2f3;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+        }
+        details summary {
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            outline: none;
+            list-style: none; /* Ẩn mũi tên mặc định */
+        }
+        details summary::-webkit-details-marker {
+            display: none;
+        }
+        details summary:hover {
+            color: var(--primary-color);
+        }
+        .info-content {
+            margin-top: 15px;
+            font-size: 14.5px;
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+        }
+        .info-content ul {
+            margin: 5px 0 15px 0;
+            padding-left: 20px;
+        }
+        .info-content p {
+            margin: 5px 0;
+        }
+        .note-box {
+            color: #842029;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #f5c2c7;
+            margin-top: 10px;
+        }
         :root {
             --primary-color: #e74c3c;
             --text-color: #333;
@@ -110,6 +152,36 @@
 
 <div class="container">
     <h2>Đăng Ký Khoá Học Sơ Cấp Cứu</h2>
+    <div class="info-card">
+        <details>
+            <summary>👉 Nhấn vào đây để xem Thông Tin & Nội Dung Khoá Học</summary>
+            <div class="info-content">
+                <p><strong>🍀 Nội dung khoá học:</strong></p>
+                <ul>
+                    <li>Nguyên tắc sơ cấp cứu cơ bản</li>
+                    <li>Hồi sức tim phổi</li>
+                    <li>Xử trí hóc dị vật</li>
+                    <li>Nhận biết và sơ cứu các tình huống thường gặp: đột quỵ, nhồi máu cơ tim, ngất, bất tỉnh, co giật, chảy máu, bỏng, chấn thương.</li>
+                </ul>
+                
+                <p><strong>🍀 Thông tin khoá học:</strong></p>
+                <ul>
+                    <li>Thời gian học: 18h00 đến 21h00 tối thứ Ba và thứ Sáu (1,5h lý thuyết - 1,5h thực hành)</li>
+                    <li>Số buổi: 04 buổi, từ 28/07 đến 07/08/2026</li>
+                </ul>
+                
+                <p><strong>🍀 Số lượng:</strong></p>
+                <ul>
+                    <li>Tối đa 25 vị/mỗi buổi học.</li>
+                    <li>Thực hành trực tiếp trên manocanh và máy AED</li>
+                </ul>
+                
+                <div class="note-box">
+                    <strong>📌 Lưu Ý:</strong> Để đảm bảo chất lượng buổi học, mỗi buổi chỉ nhận tối đa 25 học viên, các vị đăng ký sau sẽ tham dự vào buổi 2, 3 & 4.
+                </div>
+            </div>
+        </details>
+    </div>
     
     <form id="registrationForm">
         <div class="form-group">
