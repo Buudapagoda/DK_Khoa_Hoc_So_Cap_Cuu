@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Ký Khoá Học Sơ Cấp Cứu</title>
     <style>
+.zalo-warning {
+            display: none; /* Mặc định ẩn đi */
+            background-color: #ff9800;
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            line-height: 1.5;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .zalo-warning strong {
+            background-color: #e65100;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
 .info-card {
             background-color: #eef2f3;
             border: 1px solid #dcdcdc;
@@ -152,6 +169,10 @@
 
 <div class="container">
     <h2>Đăng Ký Khoá Học Sơ Cấp Cứu</h2>
+    <div id="zaloWarning" class="zalo-warning">
+        ⚠️ <b>CẢNH BÁO:</b> Zalo chặn hệ thống lưu dữ liệu.<br><br>
+        Vui lòng bấm vào biểu tượng dấu <strong>. . .</strong> ở góc phải phía trên cùng màn hình và chọn <strong>"Mở bằng trình duyệt"</strong> (hoặc Open in Browser / Safari / Chrome) để có thể xem danh sách và đăng ký!
+    </div>
     <div class="info-card">
         <details>
             <summary>👉 Nhấn vào đây để xem Thông Tin & Nội Dung Khoá Học</summary>
@@ -240,6 +261,15 @@
 
     let registrations = [];
     let isAdmin = false;
+// Kiểm tra xem người dùng có đang mở web bằng Zalo hay không
+    const isZalo = /Zalo/i.test(navigator.userAgent);
+    if (isZalo) {
+        document.getElementById('zaloWarning').style.display = 'block';
+        // Tùy chọn: Ẩn luôn nút đăng ký nếu họ cố tình bấm trong Zalo
+        document.querySelector('button[type="submit"]').disabled = true;
+        document.querySelector('button[type="submit"]').textContent = "Vui lòng mở bằng trình duyệt ngoài";
+        document.querySelector('button[type="submit"]').style.backgroundColor = "#95a5a6";
+    }
 
    // Lấy dữ liệu từ Google Sheets khi mở web
     async function loadData() {
