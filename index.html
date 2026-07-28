@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Khoá Học Sơ Cấp Cứu</title>
+    <style>
+        :root {
+            --primary-color: #e74c3c;
+            --text-color: #333;
+            --bg-color: #f4f7f6;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        input[type="text"], input[type="tel"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background-color: #c0392b;
+        }
+        .list-section {
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        .admin-toggle {
+            text-align: right;
+            margin-top: 20px;
+        }
+        .admin-toggle button {
+            width: auto;
+            display: inline-block;
+            background-color: #2c3e50;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+        }
+        .badge-open { background-color: #2ecc71; }
+        .badge-full { background-color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Đăng Ký Khoá Học Sơ Cấp Cứu</h2>
+    
+    <form id="registrationForm">
+        <div class="form-group">
+            <label for="fullName">Họ và Tên:</label>
+            <input type="text" id="fullName" required placeholder="Nhập họ và tên của bạn">
+        </div>
+        
+        <div class="form-group">
+            <label for="phone">Số điện thoại:</label>
+            <input type="tel" id="phone" required pattern="[0-9]{10,11}" placeholder="Ví dụ: 0912345678">
+        </div>
+        
+        <div class="form-group">
+            <label for="session">Chọn buổi học (Tối đa 25 người/buổi):</label>
+            <select id="session" required>
+                <option value="">-- Vui lòng chọn buổi học --</option>
+                <!-- Options sẽ được render từ Javascript -->
+            </select>
+        </div>
+        
+        <button type="submit">Xác Nhận Đăng Ký</button>
+    </form>
+
+    <div class="list-section">
+        <h3>Danh Sách Thành Viên Đã Đăng Ký</h3>
+        <table id="membersTable">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Họ Tên</th>
+                    <th>Số Điện Thoại</th>
+                    <th>Buổi Học</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Dữ liệu sẽ được chèn vào đây -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-toggle">
+        <button type="button" id="adminBtn" onclick="toggleAdmin()">Chế độ Admin (Xem SĐT)</button>
+    </div>
+</div>
+
+<script>
+    // DÁN ĐƯỜNG LINK API BẠN VỪA COPY VÀO ĐÂY:
+    const API_URL = "https://script.google.com/macros/s/AKfycbx5wCQv-eDNcEPzpUbWH3IGXPPYrgJ1Y1EiFM1hdIA1wIiO8ikulnsbUuF6ByxC33340g/exec"; 
+
+    const MAX_MEMBERS = 25;
+    const sessionsData = [
+        { id: 'session1', name: 'Thứ 6: 31/07/2026' },
+        { id: 'session2', name: 'Thứ 3 ngày 04/08/2026' },
+        { id: 'session3', name: 'Thứ 6 Ngày 07/08/2026' }
+    ];
+
+    let registrations = [];
+    let isAdmin = false;
+
+   // Lấy dữ liệu từ Google Sheets khi mở web
+    async function loadData() {
+        try {
+            document.getElementById('membersTable').insertAdjacentHTML('beforebegin', '<p id="loadingText" style="text-align:center;">Đang tải dữ liệu đồng bộ...</p>');
+            
+            const response = await fetch(API_URL);
+            const textResponse = await response.text(); // Đọc dữ liệu thô trước
+            
+            try {
+                registrations = JSON.parse(textResponse); // Cố gắng chuyển sang JSON
+            } catch (parseError) {
+                console.error("Lỗi dữ liệu trả về không phải JSON:", textResponse);
+                throw new Error("Link API bị sai quyền truy cập hoặc sai tên Trang tính (Data).");
+            }
+            
+            document.getElementById('loadingText').remove();
+            
+            initSessions();
+            renderTable();
+        } catch (error) {
+            console.error("Lỗi lấy dữ liệu:", error);
+            const loadingEl = document.getElementById('loadingText');
+            if(loadingEl) {
+                loadingEl.textContent = "Lỗi kết nối máy chủ: " + error.message;
+                loadingEl.style.color = "red";
+                loadingEl.style.fontWeight = "bold";
+            }
+            
+            // Dù lỗi vẫn cho hiển thị ngày học (nhưng dữ liệu đăng ký sẽ bằng 0)
+            initSessions();
+            renderTable();
+        }
+    }
+
+    function initSessions() {
+        const select = document.getElementById('session');
+        select.innerHTML = '<option value="">-- Vui lòng chọn buổi học --</option>';
+        
+        sessionsData.forEach(session => {
+            const currentCount = registrations.filter(r => r.sessionId === session.id).length;
+            const isFull = currentCount >= MAX_MEMBERS;
+            
+            const option = document.createElement('option');
+            option.value = session.id;
+            option.disabled = isFull;
+            option.textContent = `${session.name} (${currentCount}/${MAX_MEMBERS}) ${isFull ? '- ĐÃ ĐẦY' : ''}`;
+            select.appendChild(option);
+        });
+    }
+
+    function maskPhone(phone) {
+        // 1. Đảm bảo dữ liệu chắc chắn là dạng chuỗi chữ (string)
+        let phoneStr = String(phone);
+        
+        // 2. Nếu Google Sheets tự động xóa số 0 ở đầu (độ dài còn 9), ta thêm lại cho đúng chuẩn Việt Nam
+        if (!phoneStr.startsWith('0') && phoneStr.length === 9) {
+            phoneStr = '0' + phoneStr;
+        }
+
+        // 3. Che 3 số cuối (áp dụng an toàn cho mọi số điện thoại)
+        if (phoneStr.length >= 7) {
+            return phoneStr.slice(0, -3) + '***';
+        }
+        
+        return phoneStr;
+    }
+
+    function renderTable() {
+        const tbody = document.querySelector('#membersTable tbody');
+        tbody.innerHTML = '';
+
+        if (registrations.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Chưa có thành viên đăng ký</td></tr>';
+            return;
+        }
+
+        registrations.forEach((reg, index) => {
+            const sessionName = sessionsData.find(s => s.id === reg.sessionId)?.name || 'Không xác định';
+            const displayPhone = isAdmin ? reg.phone : maskPhone(reg.phone);
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${reg.fullName}</td>
+                <td>${displayPhone}</td>
+                <td>${sessionName}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Xử lý gửi biểu mẫu
+    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const btn = this.querySelector('button');
+        btn.textContent = "Đang xử lý...";
+        btn.disabled = true;
+
+        const data = {
+            fullName: document.getElementById('fullName').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            sessionId: document.getElementById('session').value
+        };
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify(data),
+                // Sử dụng text/plain để tránh lỗi CORS preflight với Google Apps Script
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
+            });
+            
+            const result = await response.json();
+            
+            if (result.status === 'success') {
+                alert('Đăng ký thành công!');
+                this.reset();
+                await loadData(); // Tải lại danh sách mới nhất
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        } catch (error) {
+            alert("Lỗi mạng, đăng ký không thành công!");
+        } finally {
+            btn.textContent = "Xác Nhận Đăng Ký";
+            btn.disabled = false;
+        }
+    });
+
+    function toggleAdmin() {
+        if (!isAdmin) {
+            const pwd = prompt("Nhập mật khẩu Admin để xem toàn bộ Số Điện Thoại:");
+            if (pwd === "admin123") { 
+                isAdmin = true;
+                document.getElementById('adminBtn').textContent = "Thoát chế độ Admin";
+                document.getElementById('adminBtn').style.backgroundColor = "#e74c3c";
+            } else if (pwd !== null) {
+                alert("Sai mật khẩu!");
+            }
+        } else {
+            isAdmin = false;
+            document.getElementById('adminBtn').textContent = "Chế độ Admin (Xem SĐT)";
+            document.getElementById('adminBtn').style.backgroundColor = "#2c3e50";
+        }
+        renderTable();
+    }
+
+    // Khởi chạy khi load trang
+    loadData();
+</script>
+
+</body>
+</html>
